@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>NA ROTINA ⏰💊</title>
+    <style>
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            margin: 40px;
+            background-color: rgb(242, 242, 242);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ---------------- FORMULÁRIO ---------------- */
+        #formulario {
+            max-width: 450px;
+            margin: 20px auto;
+            text-align: center;
+        }
+
+        #formulario label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: bold;
+        }
+
+        #formulario select,
+        #formulario input[type="number"],
+        #formulario button {
+            width: 100%;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+
+        #formulario button {
+            background-color: #E60012;
+            color: white;
+            border: none;
+            transition: background-color 0.3s ease;
+        }
+        #formulario button:hover {
+            background-color: #b3000f;
+        }
+
+        /* ---------------- RANKING ---------------- */
+        #ranking {
+            max-width: 500px;
+            margin: 30px auto;
+            text-align: center;
+        }
+
+        #ranking h2 {
+            color: #E60012;
+            margin-bottom: 20px;
+        }
+
+        #ranking table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        #ranking th {
+            background-color: #E60012;
+            color: #fff;
+            padding: 12px;
+            font-size: 18px;
+        }
+
+        #ranking td {
+            padding: 12px;
+            font-size: 16px;
+            background-color: #fafafa;
+        }
+
+        #ranking tr:nth-child(even) td {
+            background-color: #f2f2f2;
+        }
+
+        #ranking button {
+            margin-top: 15px;
+            padding: 10px 25px;
+            background-color: #E60012;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #ranking button:hover {
+            background-color: #b3000f;
+        }
+
+        /* Medalha */
+        .medalha {
+            margin-left: 8px;
+            font-size: 20px;
+            vertical-align: middle;
+        }
+
+        /* Confetes */
+        #confetes-container {
+            pointer-events: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: visible;
+            z-index: 9999;
+        }
+
+        .confete {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: red;
+            opacity: 0.9;
+            transform-origin: center;
+            animation-timing-function: linear;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="formulario">
+   <img src="https://img-raiadrogasil.s3.amazonaws.com/home/Logo/Drogasil.svg"
+     alt="Logo Drogasil"
+     width="180">
+
+    <h2>ACOMPANHAMENTO DO NA ROTINA</h2>
+    <h4>“Na Rotina: cuidado diário que transforma saúde em confiança para nossos clientes.” 💊⏰</h4>
+
+    <label for="funcionario">Selecione o seu nome:</label>
+    <select id="funcionario">
+        <option value="">-- Escolha seu nome --</option>
+        <option value="Éricka">Éricka</option>
+        <option value="Vitória">Vitória</option>
+        <option value="Victor">Victor</option>
+        <option value="Matheus">Matheus</option>
+    </select>
+
+    <label for="quantidade">Quantidade cadastrada hoje no Na Rotina:</label>
+    <input type="number" id="quantidade" min="0"/>
+
+    <button onclick="enviar()">Enviar</button>
+</div>
+
+<div id="ranking" style="display:none;">
+    <h2>Ranking da Semana</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Colaborador</th>
+            <th>Total de Cadastros</th>
+        </tr>
+        </thead>
+        <tbody id="tabela-ranking"></tbody>
+    </table>
+    <button onclick="voltar()">Novo Lançamento</button>
+    <button onclick="zerarContagem()" style="background-color: #555; margin-left: 10px;">Zerar Contagem</button>
+</div>
+
+<!-- Container para os confetes -->
+<div id="confetes-container"></div>
+
+<script>
+    function enviar() {
+        let nome = document.getElementById('funcionario').value;
+        let qtd = parseInt(document.getElementById('quantidade').value);
+        if (!nome || isNaN(qtd)) {
+            alert('Preencha todos os campos');
+            return;
+        }
+        // Salva no localStorage
+        let dados = JSON.parse(localStorage.getItem('narotina') || "{}");
+        dados[nome] = (dados[nome] || 0) + qtd;
+        localStorage.setItem('narotina', JSON.stringify(dados));
+
+        mostrarRanking();
+        mostrarConfetes();
+    }
+
+    function mostrarRanking() {
+        document.getElementById('formulario').style.display = 'none';
+        document.getElementById('ranking').style.display = 'block';
+
+        let corpo = document.getElementById('tabela-ranking');
+        corpo.innerHTML = '';
+        let dados = JSON.parse(localStorage.getItem('narotina') || "{}");
+        let arr = Object.entries(dados);
+        arr.sort((a, b) => b[1] - a[1]);
+        arr.forEach((l, index) => {
+            let tr = document.createElement('tr');
+            // Adiciona medalha apenas para o primeiro colocado
+            let nomeDisplay = l[0];
+            if(index === 0) {
+                nomeDisplay += ' <span class="medalha" title="Primeiro lugar">🥇</span>';
+            }
+            tr.innerHTML = `<td>${nomeDisplay}</td><td>${l[1]}</td>`;
+            corpo.appendChild(tr);
+        });
+    }
+
+    function voltar() {
+        document.getElementById('ranking').style.display = 'none';
+        document.getElementById('formulario').style.display = 'block';
+        document.getElementById('quantidade').value = '';
+        document.getElementById('funcionario').value = '';
+    }
+
+    function zerarContagem() {
+        if (confirm('Tem certeza que quer zerar todos os cadastros?')) {
+            localStorage.removeItem('narotina');
+            voltar();
+            alert('Contagem zerada com sucesso!');
+        }
+    }
+
+    // Função para criar confetes animados
+    function mostrarConfetes() {
+        const container = document.getElementById('confetes-container');
+        const cores = ['#E60012', '#FFD700', '#00BFFF', '#32CD32', '#FF69B4', '#FF8C00'];
+        const confeteCount = 100;
+
+        for(let i = 0; i < confeteCount; i++) {
+            const confete = document.createElement('div');
+            confete.classList.add('confete');
+            confete.style.backgroundColor = cores[Math.floor(Math.random() * cores.length)];
+            confete.style.left = (Math.random() * window.innerWidth) + 'px';
+            confete.style.top = '-10px';
+            confete.style.width = (5 + Math.random() * 10) + 'px';
+            confete.style.height = confete.style.width;
+            confete.style.opacity = 0.9;
+
+            // Animação usando JS
+            const duration = 3000 + Math.random() * 2000; // 3 a 5 segundos
+            const rotate = Math.random() * 360;
+            confete.style.transform = `rotate(${rotate}deg)`;
+
+            container.appendChild(confete);
+
+            let start = null;
+            const fallDistance = window.innerHeight + 20;
+            function animate(timestamp) {
+                if (!start) start = timestamp;
+                const elapsed = timestamp - start;
+                const progress = elapsed / duration;
+                confete.style.top = (progress * fallDistance - 10) + 'px';
+                confete.style.transform = `rotate(${rotate + progress * 360}deg)`;
+
+                if (elapsed < duration) {
+                    requestAnimationFrame(animate);
+                } else {
+                    confete.remove();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+    }
+</script>
+
+</body>
+</html>
